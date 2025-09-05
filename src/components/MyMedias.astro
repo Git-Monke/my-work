@@ -1,0 +1,74 @@
+---
+import { Icon } from "astro-iconify";
+
+const icons = [
+  {
+    name: "mdi:twitter",
+    link: "https://twitter.com/yourhandle",
+    color: "#1DA1F2", // Twitter blue
+  },
+  {
+    name: "mdi:at", // Threads
+    link: "https://www.threads.net/@yourhandle",
+    color: "#ffffff", // Threads black
+  },
+  {
+    name: "mdi:cloud-outline", // Bluesky
+    link: "https://bsky.app/profile/yourhandle",
+    color: "#1185FE", // Bluesky light blue
+  },
+  {
+    name: "mdi:mastodon",
+    link: "https://mastodon.social/@yourhandle",
+    color: "#6364FF", // Mastodon purple
+  },
+  {
+    name: "mdi:discord",
+    link: "https://discord.gg/yourinvite",
+    color: "#5865F2", // Discord blurple
+  },
+  {
+    name: "mdi:youtube",
+    link: "https://youtube.com/@yourhandle",
+    color: "#FF0000", // YouTube red
+  },
+  {
+    name: "mdi:github",
+    link: "https://github.com/yourhandle",
+    color: "#ffffff", // GitHub dark gray
+  },
+  {
+    name: "mdi:linkedin",
+    link: "https://linkedin.com/in/yourhandle",
+    color: "#0077B5", // LinkedIn blue
+  },
+];
+---
+
+<div>
+  {
+    icons.map((i) => {
+      return (
+        <a>
+          <Icon
+            name={i.name}
+            width="24"
+            height="24"
+            style={{ color: i.color }}
+          />
+        </a>
+      );
+    })
+  }
+</div>
+
+<style>
+  a {
+    padding: 0.5rem 1rem;
+  }
+
+  div {
+    display: flex;
+    justify-content: center;
+  }
+</style>

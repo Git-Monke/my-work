@@ -1,0 +1,14 @@
+:root {
+  --pagefind-ui-scale: 0.9;
+  --pagefind-ui-primary: var(--pico-primary, #034ad8);
+  --pagefind-ui-text: var(--pico-color, #393939);
+  --pagefind-ui-background: var(--pico-background-color, #fff);
+  --pagefind-ui-border: var(--pico-muted-border-color, #eee);
+  --pagefind-ui-tag: var(--pico-muted-color, #eee);
+
+  --pagefind-ui-border-width: 2px;
+  --pagefind-ui-border-radius: var(--pico-border-radius, 8px);
+  --pagefind-ui-image-border-radius: var(--pico-border-radius, 8px);
+  --pagefind-ui-image-box-ratio: 3 / 2;
+  --pagefind-ui-font: var(--pico-font-family, system-ui, sans-serif);
+}
