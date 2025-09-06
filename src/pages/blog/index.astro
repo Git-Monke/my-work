@@ -1,19 +1,32 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const posts = await getCollection("blog");
+posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const groups = posts.reduce((acc, p) => {
+  const [project] = p.slug.split("/");
+  (acc[project] ||= []).push(p);
+  return acc;
+}, {});
 ---
 
-<BaseLayout title="Blog">
-  <ul>
-    {
-      posts.map((post) => (
-        <li>
-          <a href={`/blog/${post.slug}/`}>{post.data.title}</a> –{" "}
-          {post.data.date}
-        </li>
-      ))
-    }
-  </ul>
+<BaseLayout title="Blog" }>
+  {
+    Object.entries(groups).map(([project, items]) => (
+      <section>
+        <h2>{project}</h2>
+        <ul>
+          {items.map((post) => (
+            <li>
+              <a href={`/blog/${post.slug}/`}>{post.data.title}</a>
+              <small> — {post.data.date.toDateString()}</small>
+              <p>{post.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
 </BaseLayout>

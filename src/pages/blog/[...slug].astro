@@ -1,0 +1,54 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BlogPostLayout from "../../layouts/BlogPostLayout.astro";
+import { getCollection, getEntry } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+import { getEntryBySlug } from "astro:content";
+
+const { slug } = Astro.params;
+const entry = await getEntryBySlug("blog", slug);
+if (!entry) throw new Error("Not found");
+
+const { Content, headings } = await entry.render();
+const { title, date, description } = Astro.props.post.data;
+
+const d = new Date(date);
+
+const formatted = d
+  .toLocaleDateString("en-US", {
+    weekday: "short", // Fri
+    month: "short", // Sep
+    day: "2-digit", // 06
+  })
+  .replace(",", ""); // strip comma
+---
+
+<BaseLayout title="Blog">
+  <div class="container" data-pagefind-body>
+    <header>
+      <h1>{title}</h1>
+      <h4>{description}</h4>
+      <p>{formatted}</p>
+    </header>
+
+    <div>
+      <Content />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+</style>

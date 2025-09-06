@@ -13,7 +13,11 @@
   "dependencies": {
     "@iconify-icon/react": "^3.0.0",
     "@picocss/pico": "^2.1.1",
-    "astro-iconify": "^1.2.0"
+    "astro-iconify": "^1.2.0",
+    "katex": "^0.16.22",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.34.3"
   },
   "devDependencies": {
     "astro": "^5.13.5",
