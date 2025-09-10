@@ -1,0 +1,40 @@
+---
+import { getCollection } from "astro:content";
+
+const { key, node, ref } = Astro.props;
+
+function formatName(str: string) {
+  return str
+    .split("-")
+    .map((e) => e.charAt(0).toUpperCase() + e.slice(1) + " ");
+}
+
+const slug = (ref: string, key: string) => `/blog${ref}/${key}`;
+const posts = await getCollection("blog");
+---
+
+{
+  Object.keys(node).length === 0 ? (
+    <li>
+      <a href={slug(ref, key)}>
+        {posts.filter((p) => slug(ref, key).endsWith(p.slug))[0].data.title}
+      </a>
+    </li>
+  ) : key === "root" ? (
+    <>
+      {Object.entries(node).map(([nextKey, nextNode]) => (
+        <Astro.self key={nextKey} node={nextNode} ref={ref} />
+      ))}
+    </>
+  ) : (
+    <details open>
+      <summary>{formatName(key)}</summary>
+      <ul>
+        {Object.entries(node).map(([nextKey, nextNode]) => (
+          <Astro.self key={nextKey} node={nextNode} ref={ref + "/" + key} />
+        ))}
+      </ul>
+    </details>
+  )
+}
+

@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import BlogPostLayout from "../../layouts/BlogPostLayout.astro";
-import { getCollection, getEntry } from "astro:content";
+import { getCollection } from "astro:content";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -34,10 +33,12 @@ const formatted = d
 <BaseLayout title="Blog">
   <div class="container" data-pagefind-body>
     <header>
-      <h1>{title}</h1>
-      <h4>{description}</h4>
-      <p>{formatted}</p>
+      <h1 data-pagefind-meta="title">{title}</h1>
+      <h3>{description}</h3>
+      <time>{formatted}</time>
     </header>
+
+    <hr />
 
     <div>
       <Content />
@@ -49,6 +50,27 @@ const formatted = d
   .container {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 0;
+  }
+
+  .hr {
+    height: 1px;
+    background-color: var(--pico-muted-border-color);
+    margin: 1.5rem 0;
+  }
+
+  .hr:nth-of-type(1) {
+    height: 1px;
+    background-color: var(--pico-muted-border-color);
+    margin-top: 0;
+  }
+
+  header {
+    margin: 0;
+  }
+
+  .date {
+    opacity: 0.5;
+    margin-bottom: 0;
   }
 </style>

@@ -17,19 +17,24 @@ const { title } = Astro.props;
       rel="stylesheet"
       href="https://unpkg.com/@picocss/pico@latest/css/pico.min.css"
     />
-    <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
     <title>{title ? `${title} | My Blog` : "My Blog"}</title>
   </head>
   <body>
     <header class="container">
-      <h1>{title}</h1>
-      <Navigation />
+      <div class="header-content">
+        <h1 class="site-title">{title}</h1>
+        <Navigation />
+      </div>
     </header>
+    <hr class="container" />
     <main class="container">
-      <br />
       <slot />
     </main>
-
-    <Footer />
   </body>
 </html>
+
+<style>
+  hr {
+    margin-top: 0;
+  }
+</style>

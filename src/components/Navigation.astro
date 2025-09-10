@@ -1,17 +1,29 @@
----
-
----
-
-<div>
-  <a href="/">Home</a> |
-  <a href="/about">About</a> |
-  <a href="/blog">Blog</a> |
+<nav class="navigation">
+  <a href="/">Home</a>
+  <a href="/about">About</a>
+  <a href="/blog">Blog</a>
+  <a href="/quotes">Quotes</a>
   <a href="/search">Search</a>
-</div>
+</nav>
 
 <style>
-  div {
+  .navigation {
     display: flex;
-    gap: 0.5rem;
+    align-items: center;
+    gap: var(--pico-spacing);
+  }
+
+  .navigation a {
+    text-decoration: none;
+    color: white;
+    font-weight: 400;
+    padding: 0.5rem 0rem;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .navigation a:hover {
+    color: var(--pico-primary);
   }
 </style>

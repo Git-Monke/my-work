@@ -18,3 +18,59 @@ main.container {
 .container {
   max-width: 65ch;
 }
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0 0 0;
+}
+
+.site-title {
+  margin: 0;
+  flex-shrink: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  color: white;
+}
+
+/* Unify non-content text sizes - keep markdown content variable */
+header h1, 
+header h2, 
+header h3,
+nav a,
+footer * {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+p {
+  text-decoration: none;
+  color: white;
+  font-weight: 400;
+}
+
+time {
+  color: var(--pico-color);
+}
+
+pre {
+  font-size: 0.7rem;      /* half typical 1rem */
+  line-height: 1.35;
+  padding: 0.5rem;
+}
+
+/* Global details/summary styling */
+details summary {
+  color: var(--pico-color) !important;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+details summary:hover {
+  color: white !important;
+}
+
+details[open] summary {
+  color: white !important;
+}

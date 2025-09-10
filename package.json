@@ -6,14 +6,15 @@
     "dev": "astro dev",
     "build": "astro build",
     "postbuild": "pagefind --site dist",
-    "preview": "astro preview",
-    "run": "npm run build && npm run preview",
+    "preview": "npm run build && wrangler pages dev dist",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^12.6.8",
     "@iconify-icon/react": "^3.0.0",
     "@picocss/pico": "^2.1.1",
     "astro-iconify": "^1.2.0",
+    "astro-pagefind": "^1.8.5",
     "katex": "^0.16.22",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",

@@ -1,0 +1,93 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const quotes = await getCollection("quotes");
+
+let sorted = {};
+
+for (const quote of quotes) {
+  const parts = quote.slug.split("/");
+  sorted[parts[0]] = sorted[parts[0]] || [];
+  sorted[parts[0]].push(quote);
+}
+console.log(sorted);
+---
+
+<BaseLayout title="Quotes">
+  <section class="quotes-container">
+    {
+      Object.entries(sorted).map(([category, quotes]) => (
+        <details class="quote-category" open>
+          <summary class="category-title">On {category}</summary>
+          <div class="quotes-list">
+            {quotes.map((quote) => (
+              <blockquote class="quote-item">
+                <p class="quote-text">"{quote.data.quote}"</p>
+                <cite class="quote-author">— {quote.data.author}</cite>
+              </blockquote>
+            ))}
+          </div>
+        </details>
+      ))
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .quote-category {
+    margin-bottom: 2rem;
+    border: none;
+  }
+
+  .category-title {
+    text-transform: capitalize;
+    margin-bottom: 1rem;
+  }
+
+  .quotes-list {
+    margin-top: 1rem;
+    padding-left: 1rem;
+  }
+
+  .quote-item {
+    padding: 1.25rem 1.5rem;
+    border-radius: 0 4px 4px 0;
+    transition: background-color 0.2s ease;
+  }
+
+  .quote-item:hover {
+    background: rgba(255, 255, 255, 0.01);
+  }
+
+  .quote-text {
+    color: white;
+    line-height: 1.6;
+    margin: 0 0 0.75rem 0;
+    font-style: italic;
+  }
+
+  .quote-author {
+    color: var(--pico-color, #b3b3b3);
+    font-size: 0.9rem;
+    font-style: normal;
+    font-weight: 400;
+    display: block;
+    text-align: right;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .quotes-list {
+      padding-left: 0;
+    }
+
+    .quote-item {
+      padding: 1rem 1.25rem;
+    }
+
+    .quote-text {
+      font-size: 1rem;
+    }
+  }
+</style>

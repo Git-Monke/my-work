@@ -11,4 +11,19 @@
   --pagefind-ui-image-border-radius: var(--pico-border-radius, 8px);
   --pagefind-ui-image-box-ratio: 3 / 2;
   --pagefind-ui-font: var(--pico-font-family, system-ui, sans-serif);
+  --pagefind-ui-font-weight: 400;
+  --pagefind-ui-heading-font-weight: 400;
+}
+
+.pagefind-ui__search-input, .pagefind-ui__result-link {
+  font-weight: 400 !important;
+}
+
+.pagefind-ui__result-excerpt {
+  font: var(--pico-color)
+}
+
+mark {
+  background: var(--pico-mark-background-color) !important;
+  color: inheret;
 }

@@ -152,7 +152,7 @@ func (kv *KVServer) Append(args *PutAppendArgs, reply *PutAppendReply) {
 }
 ```
 
-The server's only logic-intensive job is preventing duplicate operations.
+The server's only logic-intensive job is preventing duplicate operations through the cache.
 
 ---
 

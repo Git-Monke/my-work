@@ -1,14 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Search from "astro-pagefind/components/Search";
 ---
 
-<BaseLayout title="My Work">
-  <div id="search"></div>
-
-  <script is:inline src="/pagefind/pagefind-ui.js"></script>
-  <script is:inline>
-    window.addEventListener("DOMContentLoaded", (event) => {
-      new PagefindUI({ element: "#search", showSubResults: true });
-    });
-  </script>
+<BaseLayout title="Search">
+  <Search
+    id="search"
+    className="pagefind-ui"
+    uiOptions={{ showImages: false }}
+  />
 </BaseLayout>
+
+<style></style>

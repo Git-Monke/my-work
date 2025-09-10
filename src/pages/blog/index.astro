@@ -1,16 +1,23 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostEntry from "../../components/PostEntry.astro";
 
 const posts = await getCollection("blog");
-console.log(posts);
 posts.sort((a, b) => b.data.date - a.data.date);
 
-const groups = posts.reduce((acc, p) => {
-  const [project] = p.slug.split("/");
-  (acc[project] ||= []).push(p);
-  return acc;
-}, {});
+const tree = {};
+for (const p of posts) {
+  const parts = p.slug.split("/"),
+    last = parts.pop();
+
+  let node = tree;
+  for (const part of parts) {
+    if (!node[part]) node[part] = {};
+    node = node[part];
+  }
+  node[last] = node[last] || {};
+}
 
 function toFormatted(date: string) {
   return new Date(date)
@@ -25,19 +32,10 @@ function toFormatted(date: string) {
 
 <BaseLayout title="Blog" }>
   {
-    Object.entries(groups).map(([project, items]) => (
+    (
       <section>
-        <h2>{project}</h2>
-        <ul>
-          {items.map((post) => (
-            <li>
-              <a href={`/blog/${post.slug}/`}>{post.data.title}</a>
-              <small> — {toFormatted(post.data.date)}</small>
-              <p>{post.data.description}</p>
-            </li>
-          ))}
-        </ul>
+        <PostEntry key="root" node={tree} ref="" />
       </section>
-    ))
+    )
   }
 </BaseLayout>
