@@ -1,5 +1,5 @@
 ---
-title: "MIT Distributed Computing Course #2, Lab 2"
+title: "MIT DCC, Lab 2"
 description: "Creating a failure tolerant key-value store server"
 date: 2025-09-08
 ---

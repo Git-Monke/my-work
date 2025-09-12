@@ -1,5 +1,5 @@
 ---
-title: "MIT Distributed Computing Course #2, Lab 1"
+title: "MIT DCC, Lab 1"
 description: "Creating a simple distributed MapReduce program"
 date: 2025-09-06
 ---

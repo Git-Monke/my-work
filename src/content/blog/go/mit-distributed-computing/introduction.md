@@ -1,5 +1,5 @@
 ---
-title: "MIT Distributed Computing Course #1"
+title: "MIT Distributed Computing Course, Initial Thoughts"
 description: "A professor at MIT released his entire distributed computing curriculum for free. Time to learn."
 date: 2025-09-05
 ---
