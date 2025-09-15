@@ -18,7 +18,7 @@ console.log(sorted);
   <section class="quotes-container">
     {
       Object.entries(sorted).map(([category, quotes]) => (
-        <details class="quote-category" open>
+        <details class="quote-category">
           <summary class="category-title">On {category}</summary>
           <div class="quotes-list">
             {quotes.map((quote) => (

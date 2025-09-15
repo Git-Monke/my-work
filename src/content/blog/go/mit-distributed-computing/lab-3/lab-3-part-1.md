@@ -4,7 +4,7 @@ description: "Implementation of leader election"
 date: 2025-09-11
 ---
 
-Part A is to implement leader election. Some skeleton code is provided, as well as a basic Raft struct:
+Part A is to implement leader election. Some skeleton code is provided, as well as a basic Raft struct. The goal is to allow these skeletion nodes to decide a leader even across a faulty network + crashing nodes.
 
 ```go
 // A Go object implementing a single Raft peer.
@@ -66,31 +66,51 @@ func (rf *Raft) ticker() {
 ---
 Step 1: Getting The Data In Order
 ---
-When you're unsure of where to start, it's always a good idea to just get your data in order. Chefs call this "mise en place". The stuff you know you're going to use needs to be ready to use and easily accessible. 
+When you're unsure of where to start, it's always a good idea to clarify what problems you're trying to solve, and then what the unknowns are. In this case: the question is what procedures we need to write and what data they'll be operating on. This is from G. Polya's "How To Solve It".
 
-I think the same principle applies to programming. If you're about to do something with a lot of moving parts, it's easier to have them laid out on the table rather than all in your head. You can add, remove, and tweak as you need. This is much easier than trying to get it all correct the first time.
+There are five core bits of logic defined in the Raft paper:
+1. The election timer
+2. The heartbeat
+3. RequestVote 
+4. AppendEntires 
+5. Terms
+
+Procedure 1 is a slightly randomized timer slower than the heartbeat. If the timer goes off, we become a candidate and initiate an election. Election in this case means requesting votes from all peers. If we recieve a majority for this term, we become a leader. 
+
+Procedure 2 is a ticker that regularly sends out AppendEntries requests. These requests will reset our peer's election timers, allowing us to maintain leader status as long as we can successfully talk to a majority of our peers.
+
+Procedure 3 defines whether we give our vote to a peer. We do this if their log is at least as up to date as ours and we haven't voted for anyone in the term they're requesting a vote for. Ex. if we're on term 4 and they request a vote for term 5, and we haven't voted yet, we
+ll give it to them. Anyone else that tries to become a leader for term 5 fails.
+
+Procedure 4 is simple for now since we have no actual logging logic. Whenever we recieve an AppendEntry RPC with a term greater than our equal to our current term, we just reset our election timer. 
+
+Terms are a more general idea. It's how nodes know who is behind, and who is ahead. All RPC calls need to come with a term attatched. If a node ever recieves a term higher than their current term, they can be sure they've fallen behind and should become a follower. If they recieve an RPC with a lower term, it's outdated and they know to ignore it.
+
+Writing it all out, the state we need to add to the skeleton is easy to enumerate:
+
+Nodes need to keep an election timer, our node type (follower, candidate, leader), our term, how many votes we've recieved, and who we've voted for this term (if anyone).
+
+When asking for a vote, the other person needs our term and how up to date our log is so they can tell if we're worthy of leader status, plus who we are so they can track who they voted for.
+In return they answer with their term (as all RPC's do) and if they give us their vote.
 
 ```go
+type NodeType uint8
+
+const (
+	Follower NodeType = iota
+	Canditate
+	Leader
+)
+
 // A Go object implementing a single Raft peer.
 type Raft struct {
-	mu        sync.Mutex          // Lock to protect shared access to this peer's state
-	peers     []*labrpc.ClientEnd // RPC end points of all peers
-	persister *Persister          // Object to hold this peer's persisted state
-	me        int                 // this peer's index into peers[]
-	dead      int32               // set by Kill()
+    // Context
 
-	// Persistent state.
-	currentTerm int
-	votedFor    int
-	log         []interface{}
-
-	// All servers keep track of the highest log entry and the last one they applied. This data is then managed in nextIndex and matchIndex in the leader.
-	commitIndex int
-	lastApplied int
-
-	// Leader state. nextIndex = the log index to send to client X. matchIndex = index of the highest log entry kown to be replicated on that server.
-	nextIndex  []int
-	matchIndex []int
+    nodeType       NodeType 
+	electionTimer  *time.Timer
+	currentTerm    int
+	votedFor       int
+    collectedVotes int
 }
 
 type RequestVoteArgs struct {
@@ -131,16 +151,19 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 	}
 
 	// If we've already voted this term or are a leader, reject
-	if (rf.votedFor != -1 && rf.votedFor != args.CandidateId) || rf.state == Leader {
+	if (rf.votedFor != -1 && rf.votedFor != args.CandidateId) || rf.nodeType == Leader {
 		reply.VoteGranted = false
 		return
 	}
 
 	// Only if we haven't voted this term *and* they are at least as caught up as us, do we give them our vote
+    // Since logs never get appended to, this is just always true for now.
 	if rf.UpToDate(args.LastLogTerm, args.LastLogIndex) {
 		rf.votedFor = args.CandidateId
-		rf.resetElectionTimer()
 		reply.VoteGranted = true
+
+		rf.resetElectionTimer()
+
 		return
 	}
 
@@ -151,48 +174,50 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 ---
 Part 3: Voting
 --
-Now that we have a way for nodes to ask for permission to become a leader, nodes need to actually... do that. For the sake of simplicity, I just use two goroutines with for loops that watch a kill atom + a timer for the elections.
+Now that we have a way for nodes to ask for permission to become a leader, nodes need to actaully participate in democracy. For the sake of simplicity, I just use two goroutines with for loops.
 
 ```go
-func (rf *Raft) startTickers() {
-	// Start the countdown!!
-	rf.electionTimer = time.NewTimer(randElectionTimeout())
-
-	go func() {
-		for !rf.killed() {
-			select {
-			// If this channel ever recieves a value, it means the timer wasn't reset by a heartbeat. Looks like the current leader is down!
-			case <-rf.electionTimer.C:
-				rf.mu.Lock()
-				isLeader := rf.state == Leader
-				rf.mu.Unlock()
-				
-				if isLeader {
-					rf.pauseElectionTimer()
-					continue
-				}
-
-				rf.startElection()
-				rf.resetElectionTimer()
-			}
-		}
-	}()
-
-	go func() {
-		for !rf.killed() {
-			time.Sleep(100 * time.Millisecond)
-
+func (rf *Raft) startElectionInitiationTimer() {
+	for !rf.killed() {
+		select {
+		case <-rf.electionTimer.C:
 			rf.mu.Lock()
-			isLeader := rf.state == Leader
+			isLeader := rf.nodeType == Leader
+			rf.mu.Unlock()
 
 			if isLeader {
-				rf.sendHeartbeats()
+				rf.pauseElectionTimer()
+				continue
 			}
 
-			rf.mu.Unlock()
+			rf.becomeCandidate()
+			rf.requestVotes()
+			rf.resetElectionTimer()
 		}
-	}()
+	}
+}
 
+func (rf *Raft) startHeartbeat() {
+	for !rf.killed() {
+		time.Sleep(heartrate)
+
+		rf.mu.Lock()
+		isLeader := rf.nodeType == Leader
+
+		if isLeader {
+			rf.sendHeartbeats()
+		}
+
+		rf.mu.Unlock()
+	}
+}
+
+func (rf *Raft) startLoops() {
+
+	go rf.startElectionInitiationTimer()
+	go rf.startHeartbeat()
+
+    // Starts the timer for the first time
 	rf.resetElectionTimer()
 }
 ```
@@ -223,7 +248,7 @@ func (rf *Raft) resetElectionTimer() {
 Then, a bit of core logic to request votes and send heartbeats. 
 
 ```go
-func (rf *Raft) sendOutVotes() {
+func (rf *Raft) requestVotes() {
 	args := &RequestVoteArgs{
 		Term:         rf.currentTerm,
 		CandidateId:  rf.me,
@@ -262,15 +287,6 @@ func (rf *Raft) sendOutVotes() {
 			}
 		}(i)
 	}
-}
-
-func (rf *Raft) startElection() {
-	rf.state = Canditate
-	rf.collectedVotes = 1
-	rf.currentTerm += 1
-	rf.votedFor = rf.me
-
-	rf.sendOutVotes()
 }
 ```
 
@@ -317,6 +333,8 @@ func (rf *Raft) sendHeartbeats() {
 }
 ```
 
+And.. that's it!
+
 ```
 Test (3A): initial election ...
   ... Passed --   3.1  3   62   15986    0
@@ -336,7 +354,7 @@ Final structure
 --
 By default all nodes are followers with randomized election timers and a 100ms heartbeat. 
 
-If a node's election timer goes off, they become a candidate and call RequestVote on all their peers. 
+If a node's election timer goes off, they become a candidate and request votes from their peers. 
 
 If they get majority vote, they start sending heartbeats.
 
@@ -358,5 +376,5 @@ By cementing the data structures first before trying to do the algorithm design,
 
 I wish I handled the locks a bit better. Some functions expect the data to be unlocked before they're called. Others expect it to be locked by the caller. And the decision for both cases was kind of just made on the whim based on the context the function is called in, and nothing else. Privately, I guess this is fine. But it makes it harder to follow the logic, and I spent at least an hour debugging something that was caused by something trying to obtain a lock for data that was being locked by a far off caller.
 
-I think this was the thick of it though. Since leader election is working and passes all tests, it gives me a strong base to work off of. It's clear where to start tomorrow.
+I think this was the thick of it though. Since leader election is working and passes all tests, it gives me a strong base to work off of. It's clear where to start next time.
 

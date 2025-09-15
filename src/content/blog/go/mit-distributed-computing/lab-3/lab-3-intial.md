@@ -1,36 +1,26 @@
 ---
-title: "MIT DCC Lab 3, My Understanding"
-description: "An initial overview of the requirements of the Raft implementation"
+title: "MIT DCC Lab 3, Overview"
+description: "The problems covered in each stage of the third lab"
 date: 2025-09-11
 ---
 
 This lab has been broken up into four parts: A through D. Each is rated medium or hard difficulty, meaning 6-12 hours per part.
 
-Part A:
-- Leader election
-Part B:
-- The log
-Part C:
-- Persistence
-Part D:
-- Log compaction
+Part A: Leader election
 
-Here's my understanding of what every part needs to do:
+Part B: Actions & Consensus 
 
-Part A
+Part C: Persistence
+
+Part D: Log compaction
+
 ---
-The first step of Raft consensus is the election of a leader. 
 
-The leader takes in operation requests from clients, tells everyone about them, and then when enough clients have acknowledged the new operation, tells everyone to commit it to their state. 
+In Part A you write leader selection routines. Requires use of timers and terms.
 
-Clients are simply state machines that forward requests to the leader, and wait for the leader to tell them what they should commit and when.
+In Part B you write routines for initiating actions, and then commiting them. Requires multi-step consensus.
 
-This assumes there is only one leader, so a mechanism for choosing that one leader is needed. Here's how Raft does it:
+In Part C you make persistence functional, so nodes can crash and start back up with minimal loss. Requires use of abstractions.
 
-All clients have a timer constantly going. This is randomized, usually 200-300ms. Whenever they receive an AppendEntry RPC call (even an empty one, these are heartbeats), they reset that timer.
+In Part D you add log compaction, which lets new nodes quickly catch up. Requires well-designed and efficient logic.
 
-If their timer goes off (meaning they haven't received a heartbeat from the current leader in a while), they ask their peers to become the new leader. Since the timers are randomized, multiple peers are unlikely to request this at the same time.
-
-If a majority of their peers send back acknowledgements of them as the new leader, they will begin sending out AppendEntry heartbeats to establish and maintain their authority. As long as they keep sending heartbeats faster than the 200-300ms timers, nobody else will try to become a leader.
-
-If for some reason the current leader crashes, eventually some client's randomized timer will go off and they will request to become the new leader. The process continues.

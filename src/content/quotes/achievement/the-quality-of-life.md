@@ -1,0 +1,4 @@
+---
+quote: "The quality of a person's life is in direct proportion to their commitment to excellence, regardless of their chosen field of endeavor."
+author: "Vince Lombardi"
+---
